@@ -26,6 +26,10 @@ export HF_HOME="$CACHE/huggingface"
 export HUGGINGFACE_HUB_CACHE="$CACHE/huggingface/hub"
 export XDG_CACHE_HOME="$CACHE/xdg"
 export TORCH_HOME="$CACHE/torch"
+# The server only starts prepared models, so everything it needs is in the cache.
+# Without this, Pocket-TTS asks huggingface.co on every start for a restricted
+# file that is never cached, and does not get ready without internet (issue #61).
+export HF_HUB_OFFLINE=1
 export TMPDIR="$RUNDIR"
 export LC_ALL="C.UTF-8"
 export LANG="C.UTF-8"

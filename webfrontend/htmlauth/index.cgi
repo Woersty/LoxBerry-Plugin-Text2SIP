@@ -1850,6 +1850,7 @@ sub usepockettts
     $ENV{HUGGINGFACE_HUB_CACHE} = "$pockettts_runtime/cache/huggingface/hub";
     $ENV{XDG_CACHE_HOME} = "$pockettts_runtime/cache/xdg";
     $ENV{TORCH_HOME} = "$pockettts_runtime/cache/torch";
+    $ENV{HF_HUB_OFFLINE} = '1';    # the model is prepared, see pockettts_server.sh
     $ENV{TMPDIR} = '/run/shm/text2sip-pockettts';
 
     make_path($ENV{TMPDIR}) unless -d $ENV{TMPDIR};
