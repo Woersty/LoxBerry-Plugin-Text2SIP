@@ -36,6 +36,13 @@ if [ -n "$PTEMPDIR" ]; then
     UPGRADE_RUNTIME="$LBHOMEDIR/data/plugins/${PDIR}_upgrade_${PTEMPDIR}/pockettts"
 fi
 
+# PREUPGRADE has already run this check. Now the old installation is gone, so
+# stopping here would only lose the settings.
+if [ -n "$PTEMPDIR" ] && [ -f "$LBHOMEDIR/data/plugins/${PDIR}_upgrade_${PTEMPDIR}/PREUPGRADE_OK" ]; then
+    log_ok "Free disk space was already checked before the upgrade."
+    exit 0
+fi
+
 runtime_is_reusable() {
     local runtime="$1"
     local py="$runtime/venv/bin/python"

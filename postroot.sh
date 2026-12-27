@@ -206,6 +206,23 @@ if [ -x "$PYTHON_BIN" ]; then
                 log_warning "Python packaging tools could not be updated; continuing"
             fi
 
+            # NumPy 2.4 and newer needs an x86-64-v2 processor. Older processors,
+            # and virtual machines with a CPU type like kvm64, cannot load it.
+            # Pocket-TTS also runs with NumPy 2.3.
+            if [ "$ARCH" = "amd64" ]; then
+                CPU_FLAGS=" $(sed -n 's/^flags[^:]*: *//p' /proc/cpuinfo | head -n 1) "
+                for CPU_FLAG in cx16 lahf_lm popcnt ssse3 sse4_1 sse4_2; do
+                    case "$CPU_FLAGS" in *" $CPU_FLAG "*) continue ;; esac
+                    if run_progress "Processor without $CPU_FLAG: installing NumPy 2.3" \
+                        "$POCKET_VENV/bin/python" -m pip install --disable-pip-version-check 'numpy<2.4'; then
+                        log_ok "NumPy for older processors is ready"
+                    else
+                        log_warning "NumPy for older processors could not be installed"
+                    fi
+                    break
+                done
+            fi
+
             # Install the CPU build first so x86 installations do not pull CUDA
             # runtime packages from the default PyPI index. If this step fails,
             # do NOT continue with Pocket-TTS: its normal dependency resolution
