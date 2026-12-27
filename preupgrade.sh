@@ -63,6 +63,13 @@ if [ -z "$PTEMPDIR" ] || [ -z "$PDIR" ] || [ -z "$LBHOMEDIR" ]; then
     exit 2
 fi
 
+# LoxBerry deletes the old installation including its settings between PREUPGRADE
+# and PREINSTALL. The free-space check must therefore stop the upgrade here,
+# while nothing has been moved or deleted yet.
+if [ -f "$6/preinstall.sh" ] && ! bash "$6/preinstall.sh" "$@"; then
+    abort_install "Upgrade stopped before any change; the installed version and its settings stay as they are."
+fi
+
 CONFIG_DIR="$LBHOMEDIR/config/plugins/$PDIR"
 POCKET_DATA="$LBHOMEDIR/data/plugins/$PDIR/pockettts"
 POCKET_OLD="$LBHOMEDIR/bin/plugins/$PDIR/pockettts"
